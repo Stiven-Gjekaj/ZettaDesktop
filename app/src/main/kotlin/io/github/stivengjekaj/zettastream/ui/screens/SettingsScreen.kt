@@ -187,6 +187,11 @@ fun SettingsScreen(app: AppState) {
                 }
             }
         }
+        item {
+            SettingsRow("Support ZettaStream", "Opens the Ko-fi page of the author. ZettaStream is free, and a gift helps it go on.", tv) {
+                if (!openInBrowser(KOFI_URL)) app.toast = "Open $KOFI_URL"
+            }
+        }
         item { SettingsRow("Diagnostics", "The last events of the player, the torrents, and the addons. They stay on this computer.", tv) { showLog = true } }
         item {
             val latest = app.latestVersion
@@ -249,3 +254,6 @@ fun SettingsScreen(app: AppState) {
         )
     }
 }
+
+/** The Ko-fi page of the author. */
+const val KOFI_URL = "https://ko-fi.com/stivengjekaj"
