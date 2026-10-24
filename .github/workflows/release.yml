@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - os: macos-14
+            task: packageDmg
+            files: app/build/compose/binaries/main/dmg/*.dmg
+            name: ZettaStream-macos-arm64.dmg
+          - os: windows-latest
+            task: packageMsi
+            files: app/build/compose/binaries/main/msi/*.msi
+            name: ZettaStream-windows-x64.msi
+          - os: ubuntu-latest
+            task: packageDeb
+            files: app/build/compose/binaries/main/deb/*.deb
+            name: ZettaStream-linux-x64.deb
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install VLC to copy it
+        if: runner.os == 'macOS'
+        run: brew install --cask vlc
+      - name: Put VLC into the package
+        run: tools/bundle-vlc.sh
+      - name: Build the package
+        run: |
+          ./gradlew :app:test :app:${{ matrix.task }}
+          mkdir out
+          cp ${{ matrix.files }} "out/${{ matrix.name }}"
+      - name: Pack the Linux app folder
+        if: runner.os == 'Linux'
+        run: |
+          ./gradlew :app:createDistributable
+          tar -czf out/ZettaStream-linux-x64.tar.gz -C app/build/compose/binaries/main/app ZettaStream
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/*
+
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Attach the packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* \
+            --title "ZettaStream Desktop $GITHUB_REF_NAME" \
+            --notes "See CHANGELOG.md. The packages are not signed. The README tells how to open them on macOS and Windows."
