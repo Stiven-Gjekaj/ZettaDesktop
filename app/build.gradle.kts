@@ -7,8 +7,37 @@ plugins {
     alias(libs.plugins.compose)
 }
 
+// The version of the app. The packages and BuildConfig read it from here.
+val appVersion = "1.0.0"
+
+// The desktop has no Android BuildConfig. This task writes the same object.
+val buildConfigDir = layout.buildDirectory.dir("generated/buildconfig")
+val generateBuildConfig by tasks.registering {
+    val version = appVersion
+    val out = buildConfigDir
+    inputs.property("version", version)
+    outputs.dir(out)
+    doLast {
+        val file = out.get().file("io/github/stivengjekaj/zettastream/BuildConfig.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package io.github.stivengjekaj.zettastream
+            |
+            |object BuildConfig {
+            |    const val VERSION_NAME = "$version"
+            |    const val SEED_SOURCES = ""
+            |}
+            |""".trimMargin(),
+        )
+    }
+}
+
 kotlin {
     jvmToolchain(21)
+    sourceSets.main {
+        kotlin.srcDir(generateBuildConfig.map { buildConfigDir.get() })
+    }
 }
 
 dependencies {
@@ -32,7 +61,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.AppImage)
             packageName = "ZettaStream"
-            packageVersion = "1.0.0"
+            packageVersion = appVersion
             vendor = "Stiven Gjekaj"
             description = "Anime, movies, series, and live TV from your Stremio addons and IPTV playlists"
         }
