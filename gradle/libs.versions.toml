@@ -8,6 +8,7 @@ coil = "3.6.3"
 vlcj = "4.12.1"
 libtorrent4j = "2.1.0-39"
 junit = "4.13.2"
+kxml = "2.3.0"
 
 [libraries]
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
@@ -23,6 +24,8 @@ libtorrent4j-macos = { group = "org.libtorrent4j", name = "libtorrent4j-macos", 
 libtorrent4j-windows = { group = "org.libtorrent4j", name = "libtorrent4j-windows", version.ref = "libtorrent4j" }
 libtorrent4j-linux = { group = "org.libtorrent4j", name = "libtorrent4j-linux", version.ref = "libtorrent4j" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+kxml2 = { group = "net.sf.kxml", name = "kxml2", version.ref = "kxml" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

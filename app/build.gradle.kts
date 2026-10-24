@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    // The XMLTV reader uses XmlPullParser. Android has it, and kxml2 gives it on the desktop.
+    implementation(libs.kxml2)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
