@@ -1,5 +1,15 @@
 package io.github.stivengjekaj.zettastream.ui.screens
 
+import io.github.stivengjekaj.zettastream.chooseOpenFile
+import io.github.stivengjekaj.zettastream.chooseSaveFile
+import io.github.stivengjekaj.zettastream.copyToClipboard
+import io.github.stivengjekaj.zettastream.diag.Diagnostics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
@@ -101,6 +111,7 @@ fun SettingsScreen(app: AppState) {
     val addons by c.addons.addons.collectAsState()
     val viewer by c.settings.settings.collectAsState()
     var confirmClear by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
     fun set(change: (ViewerSettings) -> ViewerSettings) { scope.launch { c.settings.update(change) } }
     fun onOff(on: Boolean) = if (on) "On" else "Off"
     var update by remember { mutableStateOf<String?>(null) }
@@ -159,6 +170,25 @@ fun SettingsScreen(app: AppState) {
         }
         item { SettingsRow("Clear the watch history", "Removes the progress of each video. The watchlist stays.", tv) { confirmClear = true } }
         item {
+            SettingsRow("Save a backup", "Saves the watchlist, the history, the settings, and the sources in one file. ZettaStream on a TV reads it too.", tv) {
+                val file = chooseSaveFile("Save a backup", "zettastream-backup.json") ?: return@SettingsRow
+                scope.launch {
+                    val done = withContext(Dispatchers.IO) { runCatching { file.writeText(c.backup.export()) } }
+                    app.toast = if (done.isSuccess) "Saved the backup to ${file.name}" else "The backup did not save: ${done.exceptionOrNull()?.message}"
+                }
+            }
+        }
+        item {
+            SettingsRow("Restore a backup", "Replaces the watchlist, the history, the settings, and the sources of this profile with a backup file.", tv) {
+                val file = chooseOpenFile("Restore a backup") ?: return@SettingsRow
+                scope.launch {
+                    val text = withContext(Dispatchers.IO) { runCatching { file.readText() } }.getOrElse { app.toast = "The file does not open"; return@launch }
+                    app.toast = c.backup.restore(text).getOrElse { it.message ?: "This file is not a ZettaStream backup" }
+                }
+            }
+        }
+        item { SettingsRow("Diagnostics", "The last events of the player, the torrents, and the addons. They stay on this computer.", tv) { showLog = true } }
+        item {
             val latest = app.latestVersion
             val newer = latest != null && UpdateChecker.isNewer(latest, BuildConfig.VERSION_NAME)
             SettingsRow(
@@ -187,6 +217,24 @@ fun SettingsScreen(app: AppState) {
                 modifier = Modifier.padding(horizontal = Sizes.gutter(tv), vertical = 16.dp),
             )
         }
+    }
+
+    if (showLog) {
+        val lines = remember { Diagnostics.lines() }
+        AlertDialog(
+            onDismissRequest = { showLog = false },
+            title = { Text("Diagnostics") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    items(lines.reversed()) { Text(it, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = TextSecondary) }
+                    if (lines.isEmpty()) item { Text("No events yet.", color = TextSecondary) }
+                }
+            },
+            confirmButton = {
+                TextButton(shape = Corner, onClick = { copyToClipboard(lines.joinToString("\n")); app.toast = "Copied ${lines.size} lines" }, modifier = Modifier.focusRing()) { Text("Copy") }
+            },
+            dismissButton = { TextButton(shape = Corner, onClick = { showLog = false }, modifier = Modifier.focusRing()) { Text("Close") } },
+        )
     }
 
     if (confirmClear) {

@@ -22,8 +22,8 @@ data class BackupData(
 
 /**
  * Makes a backup of the library, the settings, and the source list, and
- * restores one. The phone page sends the file, so a new install or a new TV
- * keeps the history of the viewer.
+ * restores one. Settings saves and opens the file, so a new install or a new computer
+ * keeps the history of the viewer. The file is the same as on a TV.
  */
 class Backup(private val library: Library, private val settings: SettingsStore, private val sources: SourceStore) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
