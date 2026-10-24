@@ -111,7 +111,10 @@ class TorrentEngine(
     }
 
     @Synchronized
-    private fun session(): SessionManager = session ?: SessionManager(false).also {
+    private fun session(): SessionManager = session ?: run {
+        TorrentNative.load(File(dir.parentFile, "native"))
+        SessionManager(false)
+    }.also {
         it.start(SessionParams(settingsPack()))
         session = it
     }
