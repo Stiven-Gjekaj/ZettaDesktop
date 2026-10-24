@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import coil3.ImageLoader
@@ -84,7 +85,8 @@ fun main() {
         val container = remember { AppContainer(dirs) }
         // The computer uses the layout of the TV: the icon bar at the left, and the arrow keys move the focus.
         val app = remember { AppState(container, isTv = true) }
-        val state = rememberWindowState(size = DpSize(1280.dp, 800.dp))
+        val size = startSize()
+        val state = rememberWindowState(size = size, position = startPosition(size))
         // The player asks for the full screen. The window follows it.
         LaunchedEffect(app.fullScreen) {
             state.placement = if (app.fullScreen) WindowPlacement.Fullscreen else WindowPlacement.Floating
@@ -265,3 +267,18 @@ private const val FOCUS_RETRY = 150L
 
 /** The most disk space for the posters and the art. */
 private const val IMAGE_CACHE_BYTES = 256L * 1024 * 1024
+
+/** 1280 by 800, or 90 percent of the free space of the main screen when the screen is smaller. */
+private fun startSize(): DpSize {
+    val free = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+    return DpSize(minOf(1280, free.width * 9 / 10).dp, minOf(800, free.height * 9 / 10).dp)
+}
+
+/**
+ * The middle of the main screen. [Alignment.Center] uses the space of all the screens together,
+ * so with two screens the window starts at the edge of one.
+ */
+private fun startPosition(size: DpSize): WindowPosition {
+    val free = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+    return WindowPosition((free.x + (free.width - size.width.value.toInt()) / 2).dp, (free.y + (free.height - size.height.value.toInt()) / 2).dp)
+}
