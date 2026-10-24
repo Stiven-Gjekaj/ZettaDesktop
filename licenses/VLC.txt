@@ -1,0 +1,14 @@
+The packages of ZettaStream for Windows and macOS hold an unchanged copy of
+libvlc, libvlccore, and the plugins of VLC media player 3.
+
+VLC media player is made by VideoLAN and its contributors.
+libvlc is under the GNU Lesser General Public License, version 2.1 or later.
+Some plugins are under the GNU General Public License, version 2 or later.
+
+The source of VLC: https://code.videolan.org/videolan/vlc
+The text of the licenses: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+and https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+You can put another build of VLC 3 in the place of the copy in the package.
+On Windows, the copy is in the `app/resources/vlc` folder of the installation.
+On macOS, it is in `ZettaStream.app/Contents/app/resources/vlc`.
