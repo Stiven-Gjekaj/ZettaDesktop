@@ -51,6 +51,14 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     // The XMLTV reader uses XmlPullParser. Android has it, and kxml2 gives it on the desktop.
     implementation(libs.kxml2)
+    implementation(libs.libtorrent4j)
+    // Each package holds the torrent library of its own system only.
+    val os = System.getProperty("os.name").lowercase()
+    when {
+        os.startsWith("mac") -> implementation(libs.libtorrent4j.macos)
+        os.startsWith("windows") -> implementation(libs.libtorrent4j.windows)
+        else -> implementation(libs.libtorrent4j.linux)
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
