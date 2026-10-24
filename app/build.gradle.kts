@@ -51,6 +51,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     // The XMLTV reader uses XmlPullParser. Android has it, and kxml2 gives it on the desktop.
     implementation(libs.kxml2)
+    // The player. vlcj drives the libvlc of VLC.
+    implementation(libs.vlcj)
     implementation(libs.libtorrent4j)
     // Each package holds the torrent library of its own system only.
     val os = System.getProperty("os.name").lowercase()
