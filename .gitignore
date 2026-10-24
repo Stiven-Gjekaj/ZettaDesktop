@@ -1,0 +1,17 @@
+# Local secrets
+.env
+local.properties
+
+# Private notes that must not be public
+private/
+
+# Build output
+.gradle/
+build/
+.kotlin/
+
+# Editors and the OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
