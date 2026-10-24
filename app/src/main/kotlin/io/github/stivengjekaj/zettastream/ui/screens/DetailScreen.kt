@@ -275,7 +275,7 @@ fun DetailScreen(app: AppState, preview: MetaPreview) {
                                 }
                             }
                         }
-                        if (tv) Text("Red: watchlist   Green: watched   Yellow: sources", color = TextSecondary, fontSize = 13.sp)
+                        if (tv) Text("W: watchlist   V: watched   S: sources", color = TextSecondary, fontSize = 13.sp)
                     }
                 }
             }

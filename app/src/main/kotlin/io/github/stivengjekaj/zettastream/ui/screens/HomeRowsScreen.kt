@@ -67,7 +67,7 @@ fun HomeRowsScreen(app: AppState) {
         item {
             PageTitle("Home rows", tv)
             Text(
-                "Press OK to turn a row off or on. The arrows on the right move a row up or down. A row that repeats a row above it does not show.",
+                "Press Enter or click to turn a row off or on. The arrows on the right move a row up or down. A row that repeats a row above it does not show.",
                 color = TextSecondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = Sizes.gutter(tv), vertical = 8.dp),
             )
         }

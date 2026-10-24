@@ -175,7 +175,7 @@ fun StreamsScreen(app: AppState, screen: Screen.Streams) {
                     Text(if (viewer.directFirst) "Direct links first: on" else "Direct links first: off")
                 }
             }
-            if (tv) Text("Blue: reload", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            if (tv) Text("F: reload", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
         if (asked == 0) {
             item {

@@ -142,7 +142,7 @@ fun LiveScreen(app: AppState) {
             if (state.channels.isNotEmpty()) {
                 Row(Modifier.padding(horizontal = Sizes.gutter(tv), vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     ZButton(onClick = { guideView = !guideView }, tv = tv) { Text(if (guideView) "List view" else "Guide view") }
-                    if (tv) Text("Red: favourite", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp))
+                    if (tv) Text("W: favourite", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp))
                 }
             }
         }

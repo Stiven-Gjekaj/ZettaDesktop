@@ -42,7 +42,7 @@ fun LibraryScreen(app: AppState) {
             item {
                 Message(
                     "Your library is empty",
-                    if (tv) "Press the Red button on a title to add it to the watchlist. What you watch shows here too."
+                    if (tv) "Press W on a title to add it to the watchlist. What you watch shows here too."
                     else "Add a title to the watchlist from its page. What you watch shows here too.",
                     tv,
                 )

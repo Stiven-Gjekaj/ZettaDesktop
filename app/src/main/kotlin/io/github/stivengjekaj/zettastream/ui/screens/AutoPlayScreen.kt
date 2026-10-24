@@ -117,7 +117,7 @@ fun AutoPlayScreen(app: AppState, screen: Screen.AutoPlay) {
         if (failed) {
             Text(
                 if (asked == 0) "No addon gives streams for this title. Add one in Settings, Sources."
-                else "No addon found a playable stream. Press Yellow to see the list, or Back.",
+                else "No addon found a playable stream. Press S to see the list, or Esc.",
                 color = TextPrimary, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp),
             )
         } else {
@@ -126,7 +126,7 @@ fun AutoPlayScreen(app: AppState, screen: Screen.AutoPlay) {
                 color = TextSecondary, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp),
             )
             LinearProgressIndicator(color = Accent, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
-            ZButton(onClick = ::showList, tv = tv, modifier = Modifier.padding(top = 8.dp)) { Text(if (tv) "Choose from the list (Yellow)" else "Choose from the list") }
+            ZButton(onClick = ::showList, tv = tv, modifier = Modifier.padding(top = 8.dp)) { Text(if (tv) "Choose from the list (S)" else "Choose from the list") }
         }
     }
 }

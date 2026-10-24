@@ -102,7 +102,7 @@ fun CatalogScreen(app: AppState, row: CatalogRow) {
             item(span = { GridItemSpan(maxLineSpan) }) { LinearProgressIndicator(color = Accent, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) }
         } else if (titles.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Message(if (failed) "The addon did not answer" else "No titles", if (failed) "Press Back and try again later." else "This catalog gives no titles.", tv)
+                Message(if (failed) "The addon did not answer" else "No titles", if (failed) "Press Esc and try again later." else "This catalog gives no titles.", tv)
             }
         }
     }
