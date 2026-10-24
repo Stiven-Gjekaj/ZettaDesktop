@@ -7,6 +7,7 @@ import io.github.stivengjekaj.zettastream.iptv.LiveRepository
 import io.github.stivengjekaj.zettastream.library.Backup
 import io.github.stivengjekaj.zettastream.library.Library
 import io.github.stivengjekaj.zettastream.net.Http
+import io.github.stivengjekaj.zettastream.player.HeaderProxy
 import io.github.stivengjekaj.zettastream.profile.Avatars
 import io.github.stivengjekaj.zettastream.profile.ProfileStore
 import io.github.stivengjekaj.zettastream.settings.SettingsStore
@@ -43,6 +44,8 @@ class AppContainer(dirs: AppDirs) {
     val settings = SettingsStore(File(profiles.folder(current().id), "settings.json"))
     val health = StreamHealth(File(dirs.files, "health.json"))
     val backup = Backup(library, settings, sources)
+    // VLC sends only two headers. This server sends the others.
+    val proxy = HeaderProxy(videoHttp)
     val torrents = TorrentEngine(File(dirs.cache, "torrents"), settings.settings, scope)
 
     /** Changes to the library and the settings of [id]. */

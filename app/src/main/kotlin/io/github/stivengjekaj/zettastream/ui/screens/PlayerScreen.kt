@@ -81,6 +81,7 @@ import io.github.stivengjekaj.zettastream.addon.pickSameSource
 import io.github.stivengjekaj.zettastream.diag.Diagnostics
 import io.github.stivengjekaj.zettastream.library.Resume
 import io.github.stivengjekaj.zettastream.player.Ambient
+import io.github.stivengjekaj.zettastream.player.HeaderProxy
 import io.github.stivengjekaj.zettastream.player.ColourMatrix
 import io.github.stivengjekaj.zettastream.player.PlayerListener
 import io.github.stivengjekaj.zettastream.player.PlayerState
@@ -239,7 +240,9 @@ fun PlayerScreen(app: AppState, playback: Playback) {
         resumeAt = startAt
         everReady = false
         firstSubtitleChoice = false
-        player.load(url, VlcOptions.media(headers, (playback as? VideoPlayback)?.torrent != null, c.settings.settings.value), startAt)
+        // A header that VLC cannot send goes through the local proxy.
+        val source = if (HeaderProxy.needed(headers)) c.proxy.url(url, headers) else url
+        player.load(source, VlcOptions.media(headers, (playback as? VideoPlayback)?.torrent != null, c.settings.settings.value), startAt)
     }
 
     // Loads the video, or the channel when the user changes it.

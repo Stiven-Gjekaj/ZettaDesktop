@@ -56,6 +56,7 @@ object VlcOptions {
 
     /**
      * The options of one stream. VLC sends only the user agent and the referrer of the headers.
+     * [HeaderProxy] sends the others.
      * A torrent keeps more video ready, because its speed changes more.
      */
     fun media(headers: Map<String, String>, torrent: Boolean, settings: ViewerSettings): List<String> = buildList {
