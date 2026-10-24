@@ -34,7 +34,11 @@ val generateBuildConfig by tasks.registering {
 }
 
 kotlin {
-    jvmToolchain(21)
+    // Temurin, because Compose does not package with the JDK of Homebrew.
+    jvmToolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+        vendor.set(JvmVendorSpec.ADOPTIUM)
+    }
     sourceSets.main {
         kotlin.srcDir(generateBuildConfig.map { buildConfigDir.get() })
     }
@@ -70,12 +74,42 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "io.github.stivengjekaj.zettastream.MainKt"
+        // Package with the Temurin JDK of the toolchain, not with the JDK that runs Gradle.
+        javaHome = javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+            vendor.set(JvmVendorSpec.ADOPTIUM)
+        }.get().metadata.installationPath.asFile.absolutePath
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.AppImage)
             packageName = "ZettaStream"
             packageVersion = appVersion
             vendor = "Stiven Gjekaj"
             description = "Anime, movies, series, and live TV from your Stremio addons and IPTV playlists"
+            copyright = "Copyright 2026 Stiven Gjekaj. MIT License."
+            licenseFile.set(rootProject.file("LICENSE"))
+            // The HTTP server of the header proxy, and the elliptic curves of TLS.
+            modules("java.instrument", "jdk.httpserver", "jdk.unsupported", "jdk.crypto.ec")
+            // A package holds the files of resources/common and of resources/<system>, such as a copy of VLC.
+            appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
+            macOS {
+                bundleID = "io.github.stivengjekaj.zettastream"
+                appCategory = "public.app-category.entertainment"
+                iconFile.set(project.file("icons/icon.icns"))
+            }
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+                menu = true
+                shortcut = true
+                dirChooser = true
+                // Windows finds the installed version by this ID, so that a new version replaces it.
+                upgradeUuid = "86389185-4dde-40ac-a88a-96a7e56cd975"
+            }
+            linux {
+                iconFile.set(project.file("icons/icon.png"))
+                shortcut = true
+                menuGroup = "AudioVideo"
+                appCategory = "Video"
+            }
         }
     }
 }

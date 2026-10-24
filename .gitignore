@@ -15,3 +15,6 @@ build/
 *.iml
 .vscode/
 .DS_Store
+
+# Copies of VLC for the packages. tools/bundle-vlc.sh makes them.
+app/resources/*/vlc/
