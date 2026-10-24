@@ -45,6 +45,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
@@ -86,10 +89,11 @@ private val RailOpenWidth = 240.dp
  * new press (see [io.github.stivengjekaj.zettastream.remote.EdgeGuard]).
  * Right, Back, Menu, and 0 go back to the item that had the focus.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TvRail(app: AppState, current: Screen, modifier: Modifier = Modifier) {
     // While a new screen opens, the focus can pass through the bar. The bar does not open for that.
-    val open = app.railFocused && !app.screenChanging
+    val open = (app.railFocused || app.railHovered) && !app.screenChanging
     val items = remember { List(NavItems.size) { FocusRequester() } }
     val profileItem = remember { FocusRequester() }
     val selectedIndex = NavItems.indexOfFirst { it.screen == current }.coerceAtLeast(0)
@@ -106,6 +110,8 @@ fun TvRail(app: AppState, current: Screen, modifier: Modifier = Modifier) {
                 else Brush.horizontalGradient(listOf(Background, Background)),
             )
             .onFocusChanged { app.railFocused = it.hasFocus }
+            .onPointerEvent(PointerEventType.Enter) { app.railHovered = true }
+            .onPointerEvent(PointerEventType.Exit) { app.railHovered = false }
             .focusProperties {
                 // Left from a row goes in only with a new press, to the item of the screen that is open.
                 // Any other way in, such as the first key press after the start, goes to the screen.

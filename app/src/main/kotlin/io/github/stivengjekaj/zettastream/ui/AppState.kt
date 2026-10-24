@@ -159,6 +159,8 @@ class AppState(val container: AppContainer, val isTv: Boolean) {
 
     /** True while an item of the icon bar of the TV has the focus. */
     var railFocused by mutableStateOf(false)
+    /** True while the mouse is over the icon bar. The bar then shows its labels too. */
+    var railHovered by mutableStateOf(false)
     /** The item of the icon bar for the screen that is open. Menu and 0 give it the focus. */
     var railEntry: FocusRequester? = null
     /** The screen part next to the icon bar. It gives the focus back to the item that had it. */
