@@ -49,7 +49,9 @@ import coil3.compose.setSingletonImageLoaderFactory
 import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import io.github.stivengjekaj.zettastream.remote.RemoteKeys
+import io.github.stivengjekaj.zettastream.iptv.Channel
 import io.github.stivengjekaj.zettastream.ui.AppState
+import io.github.stivengjekaj.zettastream.ui.LivePlayback
 import io.github.stivengjekaj.zettastream.ui.RepeatKeys
 import io.github.stivengjekaj.zettastream.ui.Screen
 import io.github.stivengjekaj.zettastream.ui.components.FocusReturn
@@ -138,6 +140,10 @@ private fun Root(app: AppState) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) {
         app.focusManager = focusManager
+        startScreen(System.getProperty("zetta.start"))?.let {
+            app.open(it)
+            if (System.getProperty("zetta.fullscreen") == "true") app.fullScreen = true
+        }
         app.latestVersion = app.container.updates.latestVersion()
     }
     LaunchedEffect(app.toast) { if (app.toast != null) { delay(2500); app.toast = null } }
@@ -281,4 +287,16 @@ private fun startSize(): DpSize {
 private fun startPosition(size: DpSize): WindowPosition {
     val free = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
     return WindowPosition((free.x + (free.width - size.width.value.toInt()) / 2).dp, (free.y + (free.height - size.height.value.toInt()) / 2).dp)
+}
+
+/**
+ * A screen to open at the start, for a measurement of the speed: `-Dzetta.start=home` opens Home,
+ * and `-Dzetta.start=play:<url>` plays the stream at that link. `-Dzetta.fullscreen=true` also fills
+ * the screen. Null for a normal start.
+ */
+fun startScreen(value: String?): Screen? = when {
+    value == null -> null
+    value == "home" -> Screen.Home
+    value.startsWith("play:") -> Screen.Player(LivePlayback(listOf(Channel("Measurement", value.removePrefix("play:"))), 0))
+    else -> null
 }
