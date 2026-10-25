@@ -44,6 +44,34 @@ full screen, are the average of 20 samples, one each second:
 NV12 needs fewer copies, but the raster images of Skia do not accept its
 two-channel plane, so the app uses I420.
 
+### Where the rest of the time goes
+
+A second set of tests split the time of HD playback. The numbers of one day
+are near each other, but they change from day to day by about 8 points, so
+compare only the numbers in this table.
+
+| Test | Processor |
+| ---- | --------- |
+| VLC alone, with its own window | 8% |
+| The player with no window, and no copy of the frames | 17% to 18.5% |
+| The player with no window | 21.9% |
+| The app, and new frames do not draw the window again | 25.0% |
+| The app, and the video is not drawn | 33.8% |
+| The app, with black side bars | 33.8% |
+| The app | 35% to 37.5% |
+
+- VLC 3 must copy each frame out of the hardware decoder for a callback
+  surface. That costs about 10 points. Only VLC 4 can give frames to the
+  graphics chip of the app, and VLC 4 has no stable release.
+- To draw the window again for each frame costs about 9 points. A separate
+  graphics layer for the video did not change this.
+- The copies of the app cost about 3.5 points. A copy straight into the memory
+  of Skia did not change this (36.2% against 36.9%).
+- NV12 from VLC saved about 1.5 points, which is near the noise.
+- The ambient fill costs about 4 points. Black side bars in Settings remove it.
+
+The next large step is VLC 4, with vlcj 5, when VLC 4 is stable.
+
 The JVM settings `-Xmx`, `-Xss`, and the serial collector gave no clear change
 in memory on Home (334 MB to 381 MB, against 355 MB), so the app keeps the
 defaults. The Java heap holds only 15 MB to 35 MB. Most of the memory is native:
