@@ -50,7 +50,7 @@ app/src/main/kotlin/io/github/stivengjekaj/zettastream/
 | ---- | ------- | ------- |
 | Player | Media3 ExoPlayer | VLC 3 through vlcj |
 | Subtitle style | The subtitle view of Media3 | Options of VLC. A change starts a new player at the same position |
-| Video filters | Effects on the graphics chip | A colour matrix on the picture in Compose |
+| Video filters | Effects on the graphics chip | A colour matrix on the paint of the video |
 | Ambient fill | PixelCopy from the video surface | A tiny copy of each frame from VLC |
 | Headers of a stream | OkHttp sends them | VLC sends the user agent and the referrer. `HeaderProxy` sends the others |
 | Keys | Remote control codes | Compose keys. `RemoteKeys` maps them to the same actions |
@@ -65,9 +65,17 @@ search, picture in picture, the frame rate switch, and the remote control test.
 ## The player
 
 `VlcPlayer` makes a libvlc player with a callback video surface. VLC decodes
-each frame into a buffer. The player copies the frame into one of two Skia
-bitmaps, and the screen draws it as a Compose image. VLC draws the subtitles
-into the frame.
+each frame into three I420 planes: brightness, and two planes of colour at half
+the size. The player makes a Skia image of each plane. `VideoFrame` draws them
+with a shader that changes YUV to RGB on the graphics chip. VLC draws the
+subtitles into the frame.
+
+The screen reads the newest frame only while it draws. A new frame draws the
+video again, but it does not compose the controls again.
+
+An earlier version asked VLC for RGB. Then VLC changed each frame from YUV to
+RGB on the processor, and that took more than half of one core for an HD
+stream. [decisions.md](decisions.md) gives the measurements.
 
 Each event of VLC goes to the screen on the Swing thread. The screen never
 calls VLC on the thread of a VLC event.

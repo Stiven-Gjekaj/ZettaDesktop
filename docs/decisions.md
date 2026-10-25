@@ -26,6 +26,29 @@ A viewer must not install a second app before the first video. The Windows
 and macOS packages hold a copy of VLC 3. Linux has VLC in each package manager,
 so the Linux packages use it.
 
+## YUV to RGB on the graphics chip
+
+VLC can give RGB frames, but then it changes each frame on the processor. The
+macOS profiler showed that `libswscale` of VLC took most of the time. The app
+now asks for I420 and changes the colours in a shader.
+
+The measurements on an Apple silicon Mac, with the Mux HLS test stream in the
+full screen, are the average of 20 samples, one each second:
+
+| Version | Processor (one core is 100%) | Memory |
+| ------- | ---------------------------- | ------ |
+| RGB from VLC | 58.4% | 666 MB |
+| I420 and a shader | 28.1% | 544 MB |
+| VLC alone, for comparison | 9.7% | 247 MB |
+
+NV12 needs fewer copies, but the raster images of Skia do not accept its
+two-channel plane, so the app uses I420.
+
+The JVM settings `-Xmx`, `-Xss`, and the serial collector gave no clear change
+in memory on Home (334 MB to 381 MB, against 355 MB), so the app keeps the
+defaults. The Java heap holds only 15 MB to 35 MB. Most of the memory is native:
+the windows of the graphics chip, VLC, and Skia.
+
 ## A new player for a new subtitle style
 
 VLC reads the subtitle style when the player starts. A change in the options
