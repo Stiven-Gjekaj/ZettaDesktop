@@ -8,7 +8,7 @@ plugins {
 }
 
 // The version of the app. The packages and BuildConfig read it from here.
-val appVersion = "1.0.0"
+val appVersion = "1.1.0"
 
 // The desktop has no Android BuildConfig. This task writes the same object.
 val buildConfigDir = layout.buildDirectory.dir("generated/buildconfig")
