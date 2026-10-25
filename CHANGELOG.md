@@ -1,10 +1,10 @@
 # Changelog
 
-## Next
+## 1.1.0
 
-- The player changes YUV to RGB on the graphics chip. HD playback uses about
-  half of the processor time of 1.0.0: 28% of one core, not 58%, on an Apple
-  silicon Mac
+- The player changes YUV to RGB on the graphics chip. On an Apple silicon
+  Mac, HD playback uses 28% to 37% of one core in tests on different days.
+  1.0.0 used 58% to 61%
 - A new frame draws the video again, but it does not compose the controls again
 
 ## 1.0.0
