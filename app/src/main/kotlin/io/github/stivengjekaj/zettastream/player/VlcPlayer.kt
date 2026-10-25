@@ -3,12 +3,10 @@ package io.github.stivengjekaj.zettastream.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asComposeImageBitmap
 import io.github.stivengjekaj.zettastream.diag.Diagnostics
-import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import uk.co.caprica.vlcj.factory.MediaPlayerFactory
 import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
@@ -21,7 +19,6 @@ import uk.co.caprica.vlcj.player.embedded.videosurface.VideoSurfaceAdapters
 import uk.co.caprica.vlcj.player.embedded.videosurface.callback.BufferFormat
 import uk.co.caprica.vlcj.player.embedded.videosurface.callback.BufferFormatCallback
 import uk.co.caprica.vlcj.player.embedded.videosurface.callback.RenderCallback
-import uk.co.caprica.vlcj.player.embedded.videosurface.callback.format.RV32BufferFormat
 import java.nio.ByteBuffer
 import javax.swing.SwingUtilities
 
@@ -41,15 +38,15 @@ interface PlayerListener {
 
 /**
  * Plays one stream with libvlc. VLC decodes the video and draws the subtitles into it. Each
- * frame goes into [frame], which the screen draws, so the filters and the ambient fill work
- * on the picture as they do on a TV.
+ * frame goes into [frame] as I420, and the screen changes it to RGB on the graphics chip, so the
+ * filters and the ambient fill work on the picture as they do on a TV.
  */
 class VlcPlayer(private var options: List<String>, private val listener: PlayerListener) {
     private var factory = MediaPlayerFactory(options)
     private var player: EmbeddedMediaPlayer = factory.mediaPlayers().newEmbeddedMediaPlayer()
 
     /** The newest frame of the video. */
-    var frame by mutableStateOf<ImageBitmap?>(null)
+    var frame by mutableStateOf<VideoFrame?>(null)
         private set
 
     /** The size of the video in pixels. 0 before the first frame. */
@@ -64,9 +61,10 @@ class VlcPlayer(private var options: List<String>, private val listener: PlayerL
 
     private var mrl: String? = null
     private var mediaOptions: Array<String> = emptyArray()
-    private val bitmaps = arrayOf(Bitmap(), Bitmap())
-    private var next = 0
-    private var bytes = ByteArray(0)
+    // The last frames. The screen can still draw the one before the newest, so a frame closes
+    // only when it is three frames old.
+    private val recent = ArrayDeque<VideoFrame>()
+    private var planes = arrayOf(ByteArray(0), ByteArray(0), ByteArray(0))
     private var lastTiny = 0L
     @Volatile private var released = false
 
@@ -88,7 +86,7 @@ class VlcPlayer(private var options: List<String>, private val listener: PlayerL
         override fun getBufferFormat(sourceWidth: Int, sourceHeight: Int): BufferFormat {
             videoWidth = sourceWidth
             videoHeight = sourceHeight
-            return RV32BufferFormat(sourceWidth, sourceHeight)
+            return i420(sourceWidth, sourceHeight)
         }
 
         override fun newFormatSize(bufferWidth: Int, bufferHeight: Int, displayWidth: Int, displayHeight: Int) = Unit
@@ -102,20 +100,24 @@ class VlcPlayer(private var options: List<String>, private val listener: PlayerL
         override fun display(mediaPlayer: MediaPlayer, nativeBuffers: Array<out ByteBuffer>, format: BufferFormat, displayWidth: Int, displayHeight: Int) {
             val w = format.width
             val h = format.height
-            val size = w * h * 4
-            if (bytes.size != size) bytes = ByteArray(size)
-            val buffer = nativeBuffers[0]
-            buffer.rewind()
-            buffer.get(bytes, 0, size)
-            // Two bitmaps in turn: the screen draws one while the next frame goes into the other.
-            val bitmap = bitmaps[next]
-            next = 1 - next
-            bitmap.installPixels(ImageInfo(w, h, ColorType.BGRA_8888, ColorAlphaType.OPAQUE), bytes, w * 4)
-            frame = bitmap.asComposeImageBitmap()
+            val pitches = format.pitches
+            val heights = intArrayOf(h, (h + 1) / 2, (h + 1) / 2)
+            val widths = intArrayOf(w, (w + 1) / 2, (w + 1) / 2)
+            val images = Array(3) { i ->
+                val size = pitches[i] * heights[i]
+                if (planes[i].size != size) planes[i] = ByteArray(size)
+                nativeBuffers[i].rewind()
+                nativeBuffers[i].get(planes[i], 0, minOf(size, nativeBuffers[i].remaining()))
+                Image.makeRaster(ImageInfo(widths[i], heights[i], ColorType.GRAY_8, ColorAlphaType.OPAQUE), planes[i], pitches[i])
+            }
+            val next = VideoFrame(images[0], images[1], images[2], w, h)
+            recent.addLast(next)
+            if (recent.size > KEPT_FRAMES) recent.removeFirst().close()
+            frame = next
             val now = System.currentTimeMillis()
             if (now - lastTiny >= Ambient.INTERVAL_MS) {
                 lastTiny = now
-                tiny = sample(bytes, w, h)
+                tiny = sample(planes, pitches, w, h)
             }
         }
 
@@ -237,7 +239,8 @@ class VlcPlayer(private var options: List<String>, private val listener: PlayerL
         runCatching { player.controls().stop() }
         runCatching { player.release() }
         runCatching { factory.release() }
-        bitmaps.forEach { runCatching { it.close() } }
+        recent.forEach { runCatching { it.close() } }
+        recent.clear()
     }
 
     companion object {
@@ -250,15 +253,31 @@ class VlcPlayer(private var options: List<String>, private val listener: PlayerL
             else "The player needs VLC 3. Install VLC from videolan.org, then start ZettaStream again."
         }
 
-        /** A tiny copy of a BGRA frame, with one pixel from each part of the picture. */
-        fun sample(bgra: ByteArray, width: Int, height: Int): IntArray = IntArray(Ambient.WIDTH * Ambient.HEIGHT) { i ->
-            val x = (i % Ambient.WIDTH) * width / Ambient.WIDTH + width / (Ambient.WIDTH * 2)
-            val y = (i / Ambient.WIDTH) * height / Ambient.HEIGHT + height / (Ambient.HEIGHT * 2)
-            val p = (y.coerceAtMost(height - 1) * width + x.coerceAtMost(width - 1)) * 4
-            val b = bgra[p].toInt() and 0xFF
-            val g = bgra[p + 1].toInt() and 0xFF
-            val r = bgra[p + 2].toInt() and 0xFF
-            (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        /** The number of frames that stay open. The screen draws the newest, or the one before it. */
+        private const val KEPT_FRAMES = 3
+
+        /** The I420 format for a video of [width] by [height], with rows of a size that VLC can copy fast. */
+        fun i420(width: Int, height: Int): BufferFormat {
+            val pitch = (width + 31) / 32 * 32
+            val half = ((width + 1) / 2 + 31) / 32 * 32
+            val lines = (height + 1) / 2
+            return BufferFormat("I420", width, height, intArrayOf(pitch, half, half), intArrayOf(height, lines, lines))
+        }
+
+        /** A tiny copy of an I420 frame, with one pixel from each part of the picture. */
+        fun sample(planes: Array<ByteArray>, pitches: IntArray, width: Int, height: Int): IntArray {
+            val hd = height >= VideoFrame.HD_HEIGHT
+            return IntArray(Ambient.WIDTH * Ambient.HEIGHT) { i ->
+                val x = ((i % Ambient.WIDTH) * width / Ambient.WIDTH + width / (Ambient.WIDTH * 2)).coerceAtMost(width - 1)
+                val y = ((i / Ambient.WIDTH) * height / Ambient.HEIGHT + height / (Ambient.HEIGHT * 2)).coerceAtMost(height - 1)
+                val c = (y / 2) * pitches[1] + x / 2
+                VideoFrame.argb(
+                    planes[0][y * pitches[0] + x].toInt() and 0xFF,
+                    planes[1][c].toInt() and 0xFF,
+                    planes[2][(y / 2) * pitches[2] + x / 2].toInt() and 0xFF,
+                    hd,
+                )
+            }
         }
     }
 }
