@@ -55,6 +55,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaColorFilter
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -744,15 +747,7 @@ fun PlayerScreen(app: AppState, playback: Playback) {
         val screenH = constraints.maxHeight
         // The ambient fill is behind the video, so it shows only in the bars. Lite mode leaves the bars black.
         if (viewer.sideBars == SideBars.Ambient && !Lite.on) AmbientFill(player, screenW, screenH)
-        player.frame?.let { frame ->
-            Image(
-                frame, null,
-                contentScale = if (viewer.sideBars == SideBars.Stretch) ContentScale.FillBounds else ContentScale.Fit,
-                filterQuality = FilterQuality.Medium,
-                colorFilter = colourFilter(viewer.videoFilter),
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        VideoSurface(player, stretch = viewer.sideBars == SideBars.Stretch, colorFilter = colourFilter(viewer.videoFilter))
         FilterOverlay(viewer.videoFilter)
         // The stream that plays: at the start, and each time the overlay shows.
         val sourceLabel = (playback as? VideoPlayback)?.sourceLabel
@@ -875,6 +870,26 @@ private fun colourFilter(filter: VideoFilter): ColorFilter? {
     }
     values[18] = 1f
     return ColorFilter.colorMatrix(ColorMatrix(values))
+}
+
+/**
+ * Draws the newest frame of [player]. The frame is read only while the screen draws, so a new
+ * frame draws the video again and does not compose the controls again.
+ */
+@Composable
+private fun VideoSurface(player: VlcPlayer, stretch: Boolean, colorFilter: ColorFilter?) {
+    val filter = remember(colorFilter) { colorFilter?.asSkiaColorFilter() }
+    Canvas(Modifier.fillMaxSize()) {
+        val frame = player.frame ?: return@Canvas
+        val w = frame.width.toFloat()
+        val h = frame.height.toFloat()
+        val scale = minOf(size.width / w, size.height / h)
+        val dw = if (stretch) size.width else w * scale
+        val dh = if (stretch) size.height else h * scale
+        val left = (size.width - dw) / 2
+        val top = (size.height - dh) / 2
+        drawIntoCanvas { frame.draw(it.nativeCanvas, org.jetbrains.skia.Rect.makeXYWH(left, top, dw, dh), filter) }
+    }
 }
 
 /** The bar of the position. A click or a drag goes to that place. */
