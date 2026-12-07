@@ -12,7 +12,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             task: packageDmg
             files: app/build/compose/binaries/main/dmg/*.dmg
             name: ZettaStream-macos-arm64.dmg
