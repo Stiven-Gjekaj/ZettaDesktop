@@ -20,7 +20,7 @@ _Plays your Stremio addons and IPTV playlists on Windows, macOS, and Linux_
 
 <p align="center">
   <a href="https://github.com/Stiven-Gjekaj/ZettaDesktop/actions/workflows/ci.yml"><img src="https://github.com/Stiven-Gjekaj/ZettaDesktop/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
-  <img src="https://img.shields.io/badge/license-MIT-black?style=flat-square" alt="MIT License"/>
+  <img src="https://img.shields.io/badge/license-GPL--3.0-black?style=flat-square" alt="GPL-3.0 License"/>
 </p>
 
 <p align="center">
@@ -221,7 +221,7 @@ opens the same page.
 ## Legal
 
 ZettaStream contains no content and no sources. You add your own sources, and
-you are responsible for them. The app is under the [MIT License](LICENSE).
+you are responsible for them. The app is under the [GPL-3.0-or-later licence](LICENSE). Each copy and fork must keep this licence and publish its source.
 The Karla font is under the [SIL Open Font License](licenses/Karla-OFL.txt).
 VLC is under the GNU LGPL 2.1 or later, and the packages for Windows and macOS
 hold a copy of it.
