@@ -85,7 +85,7 @@ compose.desktop {
             packageVersion = appVersion
             vendor = "Stiven Gjekaj"
             description = "Anime, movies, series, and live TV from your Stremio addons and IPTV playlists"
-            copyright = "Copyright 2026 Stiven Gjekaj. MIT License."
+            copyright = "Copyright 2026 Stiven Gjekaj. GPL-3.0-or-later."
             licenseFile.set(rootProject.file("LICENSE"))
             // The HTTP server of the header proxy, and the elliptic curves of TLS.
             modules("java.instrument", "jdk.httpserver", "jdk.unsupported", "jdk.crypto.ec")
