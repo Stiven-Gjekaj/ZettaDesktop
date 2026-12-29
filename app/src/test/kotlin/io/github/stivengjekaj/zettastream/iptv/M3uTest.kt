@@ -50,6 +50,13 @@ class M3uTest {
     }
 
     @Test
+    fun aByteOrderMarkBeforeTheHeaderIsNotAChannel() {
+        val playlist = M3u.parse("\uFEFF#EXTM3U x-tvg-url=\"https://g.test/a.xml\"\n#EXTINF:-1,One\nhttps://s.test/1.m3u8")
+        assertEquals(listOf("One"), playlist.channels.map { it.name })
+        assertEquals(listOf("https://g.test/a.xml"), playlist.guideUrls)
+    }
+
+    @Test
     fun theHeadersOfOneChannelDoNotGoToTheNext() {
         val playlist = M3u.parse("#EXTM3U\n#EXTINF:-1,A\n#EXTVLCOPT:http-user-agent=X\nhttps://a\n#EXTINF:-1,B\nhttps://b")
         assertEquals(emptyMap<String, String>(), playlist.channels[1].headers)

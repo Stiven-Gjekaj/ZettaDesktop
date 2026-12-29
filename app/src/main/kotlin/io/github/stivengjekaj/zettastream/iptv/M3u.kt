@@ -44,7 +44,8 @@ object M3u {
         var name: String? = null
         var headers = mutableMapOf<String, String>()
 
-        for (raw in text.lineSequence()) {
+        // A byte order mark at the start is not part of the first line.
+        for (raw in text.removePrefix("\uFEFF").lineSequence()) {
             val line = raw.trim()
             when {
                 line.isEmpty() -> Unit
