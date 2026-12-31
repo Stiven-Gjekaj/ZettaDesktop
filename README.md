@@ -14,12 +14,12 @@ _Plays your Stremio addons and IPTV playlists on Windows, macOS, and Linux_
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stiven-Gjekaj/ZettaDesktop/releases/latest"><img src="https://img.shields.io/github/v/release/Stiven-Gjekaj/ZettaDesktop?style=for-the-badge&color=ffffff&labelColor=000000&label=Download" alt="Download the newest release"/></a>
+  <a href="https://github.com/ZeroWarnings/ZettaDesktop/releases/latest"><img src="https://img.shields.io/github/v/release/ZeroWarnings/ZettaDesktop?style=for-the-badge&color=ffffff&labelColor=000000&label=Download" alt="Download the newest release"/></a>
   <a href="https://ko-fi.com/stivengjekaj"><img src="https://img.shields.io/badge/Ko--fi-Support_this_project-000000?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support this project on Ko-fi"/></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stiven-Gjekaj/ZettaDesktop/actions/workflows/ci.yml"><img src="https://github.com/Stiven-Gjekaj/ZettaDesktop/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="https://github.com/ZeroWarnings/ZettaDesktop/actions/workflows/ci.yml"><img src="https://github.com/ZeroWarnings/ZettaDesktop/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0-black?style=flat-square" alt="GPL-3.0 License"/>
 </p>
 
@@ -37,7 +37,7 @@ _Plays your Stremio addons and IPTV playlists on Windows, macOS, and Linux_
 
 ## Overview
 
-**ZettaStream Desktop** brings [ZettaStream](https://github.com/Stiven-Gjekaj/ZettaStream)
+**ZettaStream Desktop** brings [ZettaStream](https://github.com/ZeroWarnings/ZettaStream)
 to Windows, macOS, and Linux. It shows the catalogs of your Stremio addons as
 rows of posters, finds the streams for a title in all your addons at the same
 time, and plays them. It also plays IPTV playlists as live TV, with a guide.
@@ -96,7 +96,7 @@ computer opens on the TV.
 ## Install
 
 Download the package for your computer from the
-[newest release](https://github.com/Stiven-Gjekaj/ZettaDesktop/releases/latest).
+[newest release](https://github.com/ZeroWarnings/ZettaDesktop/releases/latest).
 
 | Computer | File | Notes |
 | -------- | ---- | ----- |
@@ -188,7 +188,7 @@ In the player, a click pauses and a double click goes to the full screen.
 You need Git. Gradle downloads the Temurin JDK 21 itself.
 
 ```bash
-git clone https://github.com/Stiven-Gjekaj/ZettaDesktop.git
+git clone https://github.com/ZeroWarnings/ZettaDesktop.git
 ```
 
 ```bash

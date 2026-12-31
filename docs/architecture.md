@@ -7,7 +7,7 @@
 ZettaStream Desktop is one Kotlin app in one Gradle module, `app`. It uses
 Compose Multiplatform for the desktop, on Java 21. VLC plays the video.
 
-The code comes from [ZettaStream](https://github.com/Stiven-Gjekaj/ZettaStream)
+The code comes from [ZettaStream](https://github.com/ZeroWarnings/ZettaStream)
 for Android. The packages keep the same names, so a change on one side is
 easy to find on the other side.
 
@@ -18,7 +18,7 @@ source list -> addons -> catalog -> title -> streams -> player
 ```
 
 This path is the same as on Android. The
-[architecture of ZettaStream](https://github.com/Stiven-Gjekaj/ZettaStream/blob/main/docs/architecture.md)
+[architecture of ZettaStream](https://github.com/ZeroWarnings/ZettaStream/blob/main/docs/architecture.md)
 tells each step.
 
 ## Packages
