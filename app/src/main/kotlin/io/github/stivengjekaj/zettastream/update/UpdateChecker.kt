@@ -23,10 +23,10 @@ class UpdateChecker(private val http: OkHttpClient) {
     }
 
     companion object {
-        const val LATEST_API = "https://api.github.com/repos/Stiven-Gjekaj/ZettaDesktop/releases/latest"
+        const val LATEST_API = "https://api.github.com/repos/ZeroWarnings/ZettaDesktop/releases/latest"
 
         /** The page of the newest release. The viewer downloads the package for the system there. */
-        const val RELEASE_PAGE = "https://github.com/Stiven-Gjekaj/ZettaDesktop/releases/latest"
+        const val RELEASE_PAGE = "https://github.com/ZeroWarnings/ZettaDesktop/releases/latest"
 
         /**
          * Tells if [latest] is newer than [current]. Both are `MAJOR.MINOR.PATCH`, with an optional
